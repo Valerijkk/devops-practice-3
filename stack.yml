@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  main-app:
+    image: practice3-main-app:latest
+    deploy:
+      replicas: 1
+    ports:
+      - target: 5000
+        published: 8080
+        protocol: tcp
+        mode: host
+    networks: [ms]
+
+  user:
+    image: practice3-user:latest
+    deploy:
+      replicas: 2
+    networks: [ms]
+
+  metrics:
+    image: practice3-metrics:latest
+    deploy:
+      replicas: 2
+    networks: [ms]
+
+  gateway:
+    image: nginx:1.25
+    deploy:
+      replicas: 1
+    ports:
+      - target: 80
+        published: 8081
+        protocol: tcp
+        mode: host
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/nginx.conf
+    networks: [ms]
+
+networks:
+  ms: {}
+
+configs:
+  nginx_conf:
+    file: ./gateway/nginx.conf

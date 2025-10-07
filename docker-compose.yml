@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  main-app:
+    build: ./main-app
+    image: practice3-main-app:latest
+    container_name: practice3-main-app
+    environment:
+      - FLASK_ENV=production
+    ports:
+      - "8080:5000"
+    networks: [ms]
+  user-service:
+    build: ./services/user-service
+    image: practice3-user:latest
+    container_name: practice3-user
+    environment:
+      - MAIN_APP_URL=http://main-app:5000
+    networks: [ms]
+  metrics-service:
+    build: ./services/metrics-service
+    image: practice3-metrics:latest
+    container_name: practice3-metrics
+    environment:
+      - MAIN_APP_URL=http://main-app:5000
+    networks: [ms]
+  gateway:
+    image: nginx:1.25
+    container_name: practice3-gateway
+    ports:
+      - "8081:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - user-service
+      - metrics-service
+      - main-app
+    networks: [ms]
+
+networks:
+  ms: {}
